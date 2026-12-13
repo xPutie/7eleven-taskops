@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -13,8 +13,15 @@ import {
   Store,
   Clock,
   MessageSquareText,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Menu,
+  X,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { FeedbackWidget } from "@/components/feedback/FeedbackWidget";
+import { playNotificationChime } from "@/lib/sound";
 
 export interface NavUser {
   id: string;
@@ -53,6 +60,27 @@ export function AppShell({
   const router = useRouter();
   const [unreadCount, setUnreadCount] = useState(0);
   const [shiftInfo, setShiftInfo] = useState(() => getCurrentShiftInfo());
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
+  const prevUnreadRef = useRef<number | null>(null);
+  const soundEnabledRef = useRef(true);
+
+  useEffect(() => {
+    const savedCollapsed = localStorage.getItem("se_sidebar_collapsed");
+    if (savedCollapsed === "true") setCollapsed(true);
+
+    const savedSound = localStorage.getItem("se_sound_enabled");
+    if (savedSound === "false") {
+      setSoundEnabled(false);
+      soundEnabledRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    setMobileDrawerOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -65,7 +93,17 @@ export function AppShell({
         const res = await fetch("/api/notifications");
         if (res.ok && mounted) {
           const data = await res.json();
-          setUnreadCount(data.unreadCount || 0);
+          const nextCount = Number(data.unreadCount || 0);
+
+          if (
+            prevUnreadRef.current !== null &&
+            nextCount > prevUnreadRef.current &&
+            soundEnabledRef.current
+          ) {
+            playNotificationChime();
+          }
+          prevUnreadRef.current = nextCount;
+          setUnreadCount(nextCount);
         }
       } catch {
         // Ignore transient network errors
@@ -83,6 +121,26 @@ export function AppShell({
       clearInterval(timer);
     };
   }, [pathname]);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem("se_sidebar_collapsed", String(next));
+      return next;
+    });
+  };
+
+  const toggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      soundEnabledRef.current = next;
+      localStorage.setItem("se_sound_enabled", String(next));
+      if (next) {
+        playNotificationChime();
+      }
+      return next;
+    });
+  };
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -109,40 +167,84 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F4F7F6] overflow-x-hidden">
-      {/* Desktop Deep Emerald Sidebar (synced with Login aesthetic) */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-gradient-to-b from-[#022C22] via-[#033A2D] to-[#02241B] text-white z-30 shadow-xl">
+      {/* Desktop Deep Emerald Sidebar (Collapsible w-64 <-> w-20) */}
+      <aside
+        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 bg-gradient-to-b from-[#022C22] via-[#033A2D] to-[#02241B] text-white z-30 shadow-xl transition-all duration-200 ${
+          collapsed ? "md:w-20" : "md:w-64"
+        }`}
+      >
         <div className="h-1.5 w-full seven-eleven-stripe shrink-0" />
 
-        {/* Brand Header */}
-        <div className="flex items-center gap-3 px-5 py-5 border-b border-white/10">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-green font-heading font-extrabold text-base shadow-sm">
-            7-11
+        {/* Brand Header + Collapse Toggle */}
+        <div
+          className={`flex items-center border-b border-white/10 py-4 ${
+            collapsed ? "justify-center px-2" : "justify-between px-4"
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-green font-heading font-extrabold text-base shadow-sm">
+              7-11
+            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="font-heading font-bold text-white leading-tight truncate">
+                  7-Eleven TaskOps
+                </p>
+                <p className="text-[11px] text-emerald-200/80 flex items-center gap-1 truncate mt-0.5">
+                  <Store
+                    className="h-3 w-3 text-brand-orange shrink-0"
+                    aria-hidden="true"
+                  />
+                  Vận hành cửa hàng
+                </p>
+              </div>
+            )}
           </div>
-          <div className="min-w-0">
-            <p className="font-heading font-bold text-white leading-tight truncate">
-              7-Eleven TaskOps
-            </p>
-            <p className="text-[11px] text-emerald-200/80 flex items-center gap-1 truncate mt-0.5">
-              <Store className="h-3 w-3 text-brand-orange shrink-0" aria-hidden="true" />
-              Vận hành cửa hàng
-            </p>
-          </div>
+
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label="Thu gọn thanh menu"
+              title="Thu gọn thanh menu"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-emerald-200/80 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        {/* Live Shift Pill */}
-        <div className="px-4 pt-4">
-          <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-bold text-white">
-                {shiftInfo.label}
+        {/* Expand button when collapsed */}
+        {collapsed && (
+          <div className="flex justify-center pt-3">
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label="Mở rộng thanh menu"
+              title="Mở rộng thanh menu"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-emerald-100 hover:bg-white/20 transition-colors"
+            >
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {/* Live Shift Pill (expanded only) */}
+        {!collapsed && (
+          <div className="px-4 pt-4">
+            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-xs font-bold text-white">
+                  {shiftInfo.label}
+                </span>
+              </div>
+              <span className="text-[11px] font-medium text-emerald-200/80">
+                {shiftInfo.range}
               </span>
             </div>
-            <span className="text-[11px] font-medium text-emerald-200/80">
-              {shiftInfo.range}
-            </span>
           </div>
-        </div>
+        )}
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-1.5" aria-label="Menu chính">
@@ -153,7 +255,10 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                title={collapsed ? item.label : undefined}
+                className={`relative flex items-center rounded-xl py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                  collapsed ? "justify-center px-2" : "justify-between px-3.5"
+                } ${
                   active
                     ? "bg-white text-[#022C22] shadow-md"
                     : "text-emerald-100/80 hover:bg-white/10 hover:text-white"
@@ -166,17 +271,21 @@ export function AppShell({
                     }`}
                     aria-hidden="true"
                   />
-                  {item.label}
+                  {!collapsed && item.label}
                 </span>
                 {item.href === "/notifications" && unreadCount > 0 && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                      active
-                        ? "bg-brand-red text-white"
-                        : "bg-brand-orange text-white"
+                    className={`rounded-full font-bold ${
+                      collapsed
+                        ? "absolute top-1.5 right-2 h-2.5 w-2.5 bg-brand-red text-[0px]"
+                        : `px-2 py-0.5 text-xs ${
+                            active
+                              ? "bg-brand-red text-white"
+                              : "bg-brand-orange text-white"
+                          }`
                     }`}
                   >
-                    {unreadCount}
+                    {collapsed ? "" : unreadCount}
                   </span>
                 )}
               </Link>
@@ -185,7 +294,10 @@ export function AppShell({
 
           <Link
             href="/feedback"
-            className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+            title={collapsed ? "Góp ý Review" : undefined}
+            className={`flex items-center rounded-xl py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+              collapsed ? "justify-center px-2" : "gap-3 px-3.5"
+            } ${
               pathname === "/feedback"
                 ? "bg-white text-[#022C22] shadow-md"
                 : "text-emerald-100/70 hover:bg-white/10 hover:text-white"
@@ -193,50 +305,151 @@ export function AppShell({
           >
             <MessageSquareText
               className={`h-5 w-5 shrink-0 ${
-                pathname === "/feedback" ? "text-brand-green" : "text-emerald-300/70"
+                pathname === "/feedback"
+                  ? "text-brand-green"
+                  : "text-emerald-300/70"
               }`}
               aria-hidden="true"
             />
-            Góp ý Review
+            {!collapsed && "Góp ý Review"}
           </Link>
         </nav>
 
         {/* User Profile Footer */}
-        <div className="border-t border-white/10 p-4 bg-black/15">
-          <div className="flex items-center gap-3 mb-3">
-            <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white font-heading font-bold text-xs ring-2 ring-white/20"
-              style={{ backgroundColor: user.avatarColor }}
+        <div className="border-t border-white/10 p-3 bg-black/15">
+          {!collapsed ? (
+            <>
+              <div className="flex items-center gap-3 mb-3 px-1">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white font-heading font-bold text-xs ring-2 ring-white/20"
+                  style={{ backgroundColor: user.avatarColor }}
+                >
+                  {user.employeeCode}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-white truncate">
+                    {user.name}
+                  </p>
+                  <p className="text-[11px] text-emerald-200/75">
+                    {isAdmin ? "Quản lý cửa hàng" : "Nhân viên"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-emerald-100 hover:bg-red-500/20 hover:text-white hover:border-red-400/40 transition-colors"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Đăng xuất
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={handleLogout}
+              title="Đăng xuất"
+              aria-label="Đăng xuất"
+              className="w-full flex items-center justify-center rounded-xl border border-white/15 bg-white/5 py-2.5 text-emerald-100 hover:bg-red-500/20 hover:text-white transition-colors"
             >
-              {user.employeeCode}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-white truncate">
-                {user.name}
-              </p>
-              <p className="text-[11px] text-emerald-200/75">
-                {isAdmin ? "Quản lý cửa hàng" : "Nhân viên"}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-emerald-100 hover:bg-red-500/20 hover:text-white hover:border-red-400/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            Đăng xuất
-          </button>
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </aside>
 
-      {/* Mobile Top Bar (Deep Emerald branded, 44px+ touch targets) */}
+      {/* Mobile Slide-Out Sidebar Drawer */}
+      {mobileDrawerOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <aside className="relative w-72 max-w-[82vw] bg-gradient-to-b from-[#022C22] to-[#02241B] text-white h-full flex flex-col shadow-2xl z-10">
+            <div className="h-1.5 w-full seven-eleven-stripe shrink-0" />
+            <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-green font-heading font-extrabold text-sm">
+                  7-11
+                </div>
+                <span className="font-heading font-bold text-white">
+                  7-Eleven TaskOps
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="Đóng menu"
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-emerald-100 hover:bg-white/10"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-sm font-semibold ${
+                      active
+                        ? "bg-white text-[#022C22]"
+                        : "text-emerald-100/85 hover:bg-white/10"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                      {item.label}
+                    </span>
+                    {item.href === "/notifications" && unreadCount > 0 && (
+                      <span className="rounded-full bg-brand-red px-2 py-0.5 text-xs font-bold text-white">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+
+              <Link
+                href="/feedback"
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold ${
+                  pathname === "/feedback"
+                    ? "bg-white text-[#022C22]"
+                    : "text-emerald-100/85 hover:bg-white/10"
+                }`}
+              >
+                <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+                Góp ý Review
+              </Link>
+            </nav>
+
+            <div className="p-4 border-t border-white/10">
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-bold text-white"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Đăng xuất ({user.employeeCode})
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Mobile Top Bar */}
       <header className="md:hidden sticky top-0 z-30 bg-[#022C22] text-white shadow-md">
         <div className="h-1 w-full seven-eleven-stripe" />
-        <div className="flex items-center justify-between px-3.5 py-2.5 gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-green font-heading font-extrabold text-xs shadow-sm">
-              7-11
-            </div>
+        <div className="flex items-center justify-between px-3 py-2 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label="Mở menu điều hướng"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
             <div className="min-w-0">
               <p className="font-heading font-bold text-sm text-white truncate">
                 {user.name}
@@ -248,6 +461,21 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={
+                soundEnabled ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo"
+              }
+              title={soundEnabled ? "Âm thanh thông báo: Bật" : "Âm thanh thông báo: Tắt"}
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 transition-colors"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-5 w-5 text-emerald-300" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-5 w-5 text-slate-300" aria-hidden="true" />
+              )}
+            </button>
             <Link
               href="/notifications"
               aria-label="Thông báo nhắc việc"
@@ -260,21 +488,30 @@ export function AppShell({
                 </span>
               )}
             </Link>
-            <button
-              onClick={handleLogout}
-              aria-label="Đăng xuất"
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-red-500/30 transition-colors"
-            >
-              <LogOut className="h-5 w-5" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </header>
 
       {/* Main Content Area + Desktop Glass Topbar */}
-      <div className="flex-1 md:pl-64 flex flex-col min-w-0">
+      <div
+        className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${
+          collapsed ? "md:pl-20" : "md:pl-64"
+        }`}
+      >
         <header className="hidden md:flex sticky top-0 z-20 items-center justify-between px-8 py-3.5 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
           <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors"
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
             <span className="text-xs font-bold uppercase tracking-wider text-brand-green bg-brand-green-light px-2.5 py-1 rounded-lg">
               7-Eleven
             </span>
@@ -283,11 +520,35 @@ export function AppShell({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">
               <Clock className="h-3.5 w-3.5 text-brand-green" aria-hidden="true" />
               {shiftInfo.label} ({shiftInfo.range})
             </span>
+
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={
+                soundEnabled ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo"
+              }
+              title={
+                soundEnabled
+                  ? "Âm thanh thông báo đang bật (bấm để tắt)"
+                  : "Âm thanh thông báo đang tắt (bấm để bật & nghe thử)"
+              }
+              className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                soundEnabled
+                  ? "border-emerald-200 bg-emerald-50 text-brand-green hover:bg-emerald-100"
+                  : "border-slate-200 bg-white text-slate-400 hover:bg-slate-50"
+              }`}
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
 
             <Link
               href="/notifications"
@@ -313,7 +574,7 @@ export function AppShell({
 
       <FeedbackWidget defaultAuthor={user.name} />
 
-      {/* Mobile Bottom Navigation (4 items, 48px+ touch target) */}
+      {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Điều hướng di động"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
