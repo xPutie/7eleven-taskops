@@ -25,6 +25,7 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
+import * as XLSX from "xlsx";
 import { PhotoReviewModal } from "@/components/tasks/PhotoReviewModal";
 import {
   SHIFT_SHORT_LABELS,
@@ -163,43 +164,42 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
     overdueTasks,
   } = data;
 
-  const handleExportCsv = () => {
-    const headers = [
-      "Hạng",
-      "Mã NV",
-      "Họ và tên",
-      "Ca chính",
-      "Tổng việc",
-      "Hoàn thành",
-      "Tỉ lệ hoàn thành (%)",
-      "Đúng deadline (%)",
-      "Số việc trễ/quá hạn",
-      "Số lần làm lại",
-      "Điểm KPI",
+  const handleExportExcel = () => {
+    const rows = staffPerformance.map((st, idx) => ({
+      "Hạng": idx + 1,
+      "Mã NV": st.employeeCode,
+      "Họ và tên": st.name,
+      "Ca chính": SHIFT_SHORT_LABELS[st.shift as ShiftType] || st.shift,
+      "Tổng việc": st.totalAssigned,
+      "Hoàn thành": st.completedCount,
+      "Tỉ lệ hoàn thành (%)": st.completionRate,
+      "Đúng deadline (%)": st.onTimeRate,
+      "Số việc trễ/quá hạn": st.lateOrOverdueCount,
+      "Số lần làm lại": st.redoCount,
+      "Điểm KPI": st.score,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    worksheet["!cols"] = [
+      { wch: 6 },
+      { wch: 16 },
+      { wch: 24 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 20 },
+      { wch: 18 },
+      { wch: 20 },
+      { wch: 16 },
+      { wch: 12 },
     ];
-    const rows = staffPerformance.map((st, idx) => [
-      idx + 1,
-      st.employeeCode,
-      `"${st.name.replace(/"/g, '""')}"`,
-      SHIFT_SHORT_LABELS[st.shift as ShiftType] || st.shift,
-      st.totalAssigned,
-      st.completedCount,
-      st.completionRate,
-      st.onTimeRate,
-      st.lateOrOverdueCount,
-      st.redoCount,
-      st.score,
-    ]);
-    const csvContent =
-      "\uFEFF" +
-      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `7eleven-kpi-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "KPI Nhân Viên");
+    XLSX.writeFile(
+      workbook,
+      `7eleven-kpi-${new Date().toISOString().slice(0, 10)}.xlsx`
+    );
   };
 
   return (
@@ -234,11 +234,11 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
               </Link>
             )}
             <button
-              onClick={handleExportCsv}
+              onClick={handleExportExcel}
               className="min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#022C22] hover:bg-emerald-50 shadow-md transition-colors"
             >
               <Download className="h-4 w-4 text-brand-green" aria-hidden="true" />
-              Xuất CSV KPI
+              Xuất Excel (.xlsx)
             </button>
             <button
               onClick={loadDashboard}
