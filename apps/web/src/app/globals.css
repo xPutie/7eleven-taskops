@@ -10,7 +10,7 @@
   body {
     background-color: #f8faf9;
     color: #0f172a;
-    font-family: var(--font-nunito), system-ui, sans-serif;
+    font-family: var(--font-sans), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -19,7 +19,7 @@
   h3,
   h4,
   .font-heading {
-    font-family: var(--font-rubik), system-ui, sans-serif;
+    font-family: var(--font-heading), system-ui, sans-serif;
   }
 }
 

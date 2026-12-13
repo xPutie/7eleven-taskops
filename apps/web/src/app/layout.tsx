@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Rubik, Nunito_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Roboto } from "next/font/google";
 import "./globals.css";
 
-const rubik = Rubik({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-rubik",
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-heading",
 });
 
-const nunito = Nunito_Sans({
+const roboto = Roboto({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-nunito",
+  weight: ["400", "500", "700"],
+  variable: "--font-sans",
 });
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${rubik.variable} ${nunito.variable}`}>
+    <html lang="vi" className={`${plusJakarta.variable} ${roboto.variable}`}>
       <body className="min-h-screen bg-surface-bg text-slate-900 antialiased">
         {children}
       </body>

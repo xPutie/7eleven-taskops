@@ -26,8 +26,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        heading: ["var(--font-rubik)", "sans-serif"],
-        sans: ["var(--font-nunito)", "sans-serif"],
+        heading: ["var(--font-heading)", "sans-serif"],
+        sans: ["var(--font-sans)", "sans-serif"],
       },
     },
   },
