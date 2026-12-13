@@ -39,10 +39,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+import { UserRole } from "@/lib/constants";
+
+    const role: UserRole =
+      user.role === "ADMIN"
+        ? "ADMIN"
+        : user.role === "MANAGER"
+        ? "MANAGER"
+        : "STAFF";
+
     const token = await signSessionToken({
       userId: user.id,
       employeeCode: user.employeeCode,
-      role: user.role === "ADMIN" ? "ADMIN" : "STAFF",
+      role,
       name: user.name,
     });
 

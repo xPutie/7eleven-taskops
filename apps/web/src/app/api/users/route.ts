@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { isManagementRole } from "@/lib/constants";
 
 export async function GET() {
   const session = await getSessionUser();
@@ -29,9 +30,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const session = await getSessionUser();
-  if (!session || session.role !== "ADMIN") {
+  if (!session || !isManagementRole(session.role)) {
     return NextResponse.json(
-      { error: "Chỉ Quản lý mới có quyền thêm nhân viên." },
+      { error: "Chỉ Admin hoặc Quản lý mới có quyền thêm tài khoản." },
       { status: 403 }
     );
   }
@@ -44,7 +45,9 @@ export async function POST(req: NextRequest) {
     const name = String(body.name || "").trim();
     const phone = String(body.phone || "").trim() || null;
     const password = String(body.password || "123456");
-    const role = body.role === "ADMIN" ? "ADMIN" : "STAFF";
+    const role = ["ADMIN", "MANAGER", "STAFF"].includes(body.role)
+      ? body.role
+      : "STAFF";
     const shift = ["MORNING", "AFTERNOON", "NIGHT"].includes(body.shift)
       ? body.shift
       : "MORNING";

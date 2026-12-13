@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { createAndPushNotification } from "@/lib/reminders";
+import { isManagementRole } from "@/lib/constants";
 
 export async function POST(
   req: NextRequest,
@@ -22,7 +23,7 @@ export async function POST(
   }
 
   if (
-    session.role !== "ADMIN" &&
+    !isManagementRole(session.role) &&
     task.assigneeId &&
     task.assigneeId !== session.id
   ) {
@@ -73,9 +74,9 @@ export async function POST(
       },
     });
 
-    // Notify all active Admins that a photo report is waiting for review
+    // Notify all active Admins & Managers that a photo report is waiting for review
     const admins = await prisma.user.findMany({
-      where: { role: "ADMIN", isActive: true },
+      where: { role: { in: ["ADMIN", "MANAGER"] }, isActive: true },
       select: { id: true },
     });
 

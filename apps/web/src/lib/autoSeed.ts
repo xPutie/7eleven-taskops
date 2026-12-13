@@ -11,13 +11,25 @@ export async function ensureDemoDataSeeded() {
 
   const passwordHash = await bcrypt.hash("123456", 10);
 
+  await prisma.user.create({
+    data: {
+      employeeCode: "AD01",
+      name: "Admin Hệ thống",
+      phone: "0900000001",
+      passwordHash,
+      role: "ADMIN",
+      shift: "MORNING",
+      avatarColor: "#0F172A",
+    },
+  });
+
   const manager = await prisma.user.create({
     data: {
       employeeCode: "QL01",
       name: "Minh Quân (Quản lý)",
       phone: "0901234567",
       passwordHash,
-      role: "ADMIN",
+      role: "MANAGER",
       shift: "MORNING",
       avatarColor: "#008060",
     },

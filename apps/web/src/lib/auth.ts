@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
+import { UserRole } from "./constants";
 
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || "7eleven-taskops-dev-secret-key-2026"
@@ -11,8 +12,14 @@ export const SESSION_COOKIE_NAME = "se_taskops_session";
 export interface SessionPayload {
   userId: string;
   employeeCode: string;
-  role: "ADMIN" | "STAFF";
+  role: UserRole;
   name: string;
+}
+
+function normalizeRole(role: unknown): UserRole {
+  if (role === "ADMIN") return "ADMIN";
+  if (role === "MANAGER") return "MANAGER";
+  return "STAFF";
 }
 
 export async function signSessionToken(payload: SessionPayload): Promise<string> {
@@ -32,7 +39,7 @@ export async function verifySessionToken(
     return {
       userId: String(payload.userId),
       employeeCode: String(payload.employeeCode),
-      role: payload.role === "ADMIN" ? "ADMIN" : "STAFF",
+      role: normalizeRole(payload.role),
       name: String(payload.name),
     };
   } catch {

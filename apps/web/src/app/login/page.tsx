@@ -6,9 +6,13 @@ import { useRouter } from "next/navigation";
 import { UserCheck, Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 
+import { isManagementRole } from "@/lib/constants";
+
 const DEMO_ACCOUNTS = [
-  { code: "QL01", label: "Quản lý (QL01)", role: "ADMIN" },
-  { code: "NV01", label: "Nhân viên (NV01)", role: "STAFF" },
+  { code: "AD01", label: "Admin (AD01)", role: "ADMIN" },
+  { code: "QL01", label: "Quản lý (QL01)", role: "MANAGER" },
+  { code: "NV01", label: "NV Ca Sáng (NV01)", role: "STAFF" },
+  { code: "NV03", label: "NV Ca Chiều (NV03)", role: "STAFF" },
 ];
 
 export default function LoginPage() {
@@ -34,7 +38,7 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      router.push(data.user?.role === "ADMIN" ? "/dashboard" : "/my-tasks");
+      router.push(isManagementRole(data.user?.role) ? "/dashboard" : "/my-tasks");
       router.refresh();
     } catch {
       setError("Không thể kết nối máy chủ.");
@@ -138,6 +142,8 @@ export default function LoginPage() {
               }}
               className={`rounded-full border px-3 py-2 text-[11px] font-bold transition-colors ${
                 acc.role === "ADMIN"
+                  ? "border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200"
+                  : acc.role === "MANAGER"
                   ? "border-emerald-200 bg-emerald-50/70 text-brand-green hover:bg-emerald-100"
                   : "border-orange-200 bg-orange-50/70 text-brand-orange hover:bg-orange-100"
               }`}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { isManagementRole } from "@/lib/constants";
 import { createAndPushNotification } from "@/lib/reminders";
 
 export async function GET(req: NextRequest) {
@@ -54,7 +55,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const session = await getSessionUser();
-  if (!session || session.role !== "ADMIN") {
+  if (!session || !isManagementRole(session.role)) {
     return NextResponse.json(
       { error: "Chỉ Quản lý mới có quyền tạo công việc." },
       { status: 403 }

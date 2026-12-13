@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { UserPlus, Trophy, X, CheckCircle2 } from "lucide-react";
-import { SHIFT_SHORT_LABELS, ShiftType } from "@/lib/constants";
+import { SHIFT_SHORT_LABELS, ShiftType, UserRole } from "@/lib/constants";
 
 interface StaffPerf {
   id: string;
@@ -29,6 +29,7 @@ export function TeamClient({ isAdmin }: { isAdmin: boolean }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [shift, setShift] = useState<ShiftType>("MORNING");
+  const [role, setRole] = useState<UserRole>("STAFF");
   const [password, setPassword] = useState("123456");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -64,7 +65,7 @@ export function TeamClient({ isAdmin }: { isAdmin: boolean }) {
           phone,
           shift,
           password,
-          role: "STAFF",
+          role,
         }),
       });
       const data = await res.json();
@@ -269,6 +270,21 @@ export function TeamClient({ isAdmin }: { isAdmin: boolean }) {
                   placeholder="090..."
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">
+                  Vai trò
+                </label>
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as UserRole)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                >
+                  <option value="STAFF">Nhân viên</option>
+                  <option value="MANAGER">Quản lý cửa hàng</option>
+                  <option value="ADMIN">Admin (Hệ thống)</option>
+                </select>
               </div>
 
               <div>

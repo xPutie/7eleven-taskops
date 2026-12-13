@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { FeedbackWidget } from "@/components/feedback/FeedbackWidget";
 import { playNotificationChime } from "@/lib/sound";
+import { isManagementRole, ROLE_LABELS, UserRole } from "@/lib/constants";
 
 export interface NavUser {
   id: string;
@@ -148,7 +149,8 @@ export function AppShell({
     router.refresh();
   };
 
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = isManagementRole(user.role);
+  const roleLabel = ROLE_LABELS[user.role as UserRole] || "Nhân viên";
   const pageTitle = PAGE_TITLES[pathname] || "7-Eleven TaskOps";
 
   const navItems = isAdmin
@@ -182,8 +184,12 @@ export function AppShell({
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-green font-heading font-extrabold text-base shadow-sm">
-              7-11
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
+              <img
+                src="/brand-logo.png"
+                alt="7-Eleven"
+                className="h-full w-full object-contain"
+              />
             </div>
             {!collapsed && (
               <div className="min-w-0">
@@ -331,7 +337,7 @@ export function AppShell({
                     {user.name}
                   </p>
                   <p className="text-[11px] text-emerald-200/75">
-                    {isAdmin ? "Quản lý cửa hàng" : "Nhân viên"}
+                    {roleLabel}
                   </p>
                 </div>
               </div>
@@ -367,8 +373,12 @@ export function AppShell({
             <div className="h-1.5 w-full seven-eleven-stripe shrink-0" />
             <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-green font-heading font-extrabold text-sm">
-                  7-11
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white p-1">
+                  <img
+                    src="/brand-logo.png"
+                    alt="7-Eleven"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <span className="font-heading font-bold text-white">
                   7-Eleven TaskOps

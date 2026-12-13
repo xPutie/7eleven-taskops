@@ -19,6 +19,10 @@ export const metadata: Metadata = {
   description:
     "Hệ thống quản lý checklist ca, giao việc, nhắc deadline và báo cáo ảnh cho cửa hàng 7-Eleven.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/brand-logo.png",
+    apple: "/brand-logo.png",
+  },
 };
 
 export const viewport: Viewport = {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { isManagementRole } from "@/lib/constants";
 
 export async function PATCH(
   req: NextRequest,
@@ -26,7 +27,7 @@ export async function PATCH(
   if (action === "START") {
     // Staff starts/claims the task
     if (
-      session.role !== "ADMIN" &&
+      !isManagementRole(session.role) &&
       task.assigneeId &&
       task.assigneeId !== session.id
     ) {
@@ -47,8 +48,8 @@ export async function PATCH(
     return NextResponse.json({ task: updated });
   }
 
-  // Admin edits task fields
-  if (session.role !== "ADMIN") {
+  // Admin/Manager edits task fields
+  if (!isManagementRole(session.role)) {
     return NextResponse.json(
       { error: "Chỉ Quản lý mới có quyền chỉnh sửa." },
       { status: 403 }
@@ -77,7 +78,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const session = await getSessionUser();
-  if (!session || session.role !== "ADMIN") {
+  if (!session || !isManagementRole(session.role)) {
     return NextResponse.json(
       { error: "Chỉ Quản lý mới có quyền xóa." },
       { status: 403 }

@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "db:push": "node scripts/prepare-db.mjs && prisma db push",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx --env-file=.env prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",

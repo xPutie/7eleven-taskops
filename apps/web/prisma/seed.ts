@@ -8,16 +8,30 @@ async function main() {
 
   const passwordHash = await bcrypt.hash("123456", 10);
 
-  // 1. Users: 1 Store Manager (ADMIN) + 4 Store Staff (STAFF)
+  // 1. Users: 1 System Admin (AD01) + 1 Store Manager (QL01) + 4 Store Staff (NV01-NV04)
+  await prisma.user.upsert({
+    where: { employeeCode: "AD01" },
+    update: { role: "ADMIN" },
+    create: {
+      employeeCode: "AD01",
+      name: "Admin Hệ thống",
+      phone: "0900000001",
+      passwordHash,
+      role: "ADMIN",
+      shift: "MORNING",
+      avatarColor: "#0F172A",
+    },
+  });
+
   const manager = await prisma.user.upsert({
     where: { employeeCode: "QL01" },
-    update: {},
+    update: { role: "MANAGER" },
     create: {
       employeeCode: "QL01",
       name: "Minh Quân (Quản lý)",
       phone: "0901234567",
       passwordHash,
-      role: "ADMIN",
+      role: "MANAGER",
       shift: "MORNING",
       avatarColor: "#008060",
     },

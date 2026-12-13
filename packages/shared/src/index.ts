@@ -1,4 +1,15 @@
+export type UserRole = "ADMIN" | "MANAGER" | "STAFF";
 export type ShiftType = "MORNING" | "AFTERNOON" | "NIGHT";
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  ADMIN: "Admin (Hệ thống)",
+  MANAGER: "Quản lý cửa hàng",
+  STAFF: "Nhân viên",
+};
+
+export function isManagementRole(role?: string | null): boolean {
+  return role === "ADMIN" || role === "MANAGER";
+}
 export type TaskStatus =
   | "TODO"
   | "IN_PROGRESS"

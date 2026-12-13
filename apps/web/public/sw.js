@@ -16,8 +16,8 @@ self.addEventListener("push", function (event) {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: "/icon-192.svg",
-      badge: "/icon-192.svg",
+      icon: "/brand-logo.png",
+      badge: "/brand-logo.png",
       data: { url: data.url || "/my-tasks" },
       vibrate: [200, 100, 200],
     })
