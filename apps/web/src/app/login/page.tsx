@@ -80,7 +80,7 @@ export default function LoginPage() {
             type="text"
             value={employeeCode}
             onChange={(e) => setEmployeeCode(e.target.value.toUpperCase())}
-            placeholder="Mã nhân viên (VD: QL01)"
+            placeholder="Mã NV, Email hoặc Tên đăng nhập"
             required
             className="w-full rounded-full bg-emerald-50/90 border border-emerald-100 pl-11 pr-4 py-3 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/20 transition-colors"
           />

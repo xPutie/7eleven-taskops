@@ -6,8 +6,57 @@ import { prisma } from "./prisma";
  * initial tasks if the database is completely empty (e.g. fresh Vercel Postgres).
  */
 export async function ensureDemoDataSeeded() {
+  // Always ensure owner Admin (Putie) and Store Manager (friend) exist
+  const putieExists = await prisma.user.findUnique({
+    where: { employeeCode: "PUTIE" },
+    select: { id: true },
+  });
+  if (!putieExists) {
+    const putieHash = await bcrypt.hash("123456", 10);
+    await prisma.user.upsert({
+      where: { employeeCode: "PUTIE" },
+      update: {},
+      create: {
+        employeeCode: "PUTIE",
+        name: "Putie (Admin)",
+        phone: "0900000001",
+        passwordHash: putieHash,
+        role: "ADMIN",
+        shift: "MORNING",
+        avatarColor: "#0F172A",
+      },
+    });
+  }
+
+  const friendExists = await prisma.user.findUnique({
+    where: { employeeCode: "TRINHTHANHLUONG5112002@GMAIL.COM" },
+    select: { id: true },
+  });
+  if (!friendExists) {
+    const friendHash = await bcrypt.hash("Ttl5112002@", 10);
+    await prisma.user.upsert({
+      where: { employeeCode: "TRINHTHANHLUONG5112002@GMAIL.COM" },
+      update: {},
+      create: {
+        employeeCode: "TRINHTHANHLUONG5112002@GMAIL.COM",
+        name: "Trịnh Thanh Lương (Quản lý)",
+        phone: "0900000002",
+        passwordHash: friendHash,
+        role: "MANAGER",
+        shift: "MORNING",
+        avatarColor: "#008060",
+      },
+    });
+  }
+
+  const ad01Exists = await prisma.user.findUnique({
+    where: { employeeCode: "AD01" },
+    select: { id: true },
+  });
+  if (ad01Exists) return;
+
   const userCount = await prisma.user.count();
-  if (userCount > 0) return;
+  if (userCount > 2) return;
 
   const passwordHash = await bcrypt.hash("123456", 10);
 
