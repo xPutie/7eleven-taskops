@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE_NAME, signSessionToken } from "@/lib/auth";
 import { ensureDemoDataSeeded } from "@/lib/autoSeed";
+import { UserRole } from "@/lib/constants";
 
 export async function POST(req: NextRequest) {
   try {
@@ -39,8 +40,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-import { UserRole } from "@/lib/constants";
-
     const role: UserRole =
       user.role === "ADMIN"
         ? "ADMIN"
@@ -70,7 +69,7 @@ import { UserRole } from "@/lib/constants";
       httpOnly: true,
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24 * 7,
     });
 
     return response;
