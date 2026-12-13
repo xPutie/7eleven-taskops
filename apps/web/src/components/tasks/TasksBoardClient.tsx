@@ -302,7 +302,7 @@ export function TasksBoardClient({ isAdmin }: { isAdmin: boolean }) {
           {tasks.map((t) => (
             <div
               key={t.id}
-              className="rounded-2xl bg-white border border-surface-border p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">

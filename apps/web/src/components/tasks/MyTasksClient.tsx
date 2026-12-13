@@ -15,7 +15,11 @@ import {
   DeadlineBadge,
 } from "@/components/ui/StatusBadge";
 import { PhotoSubmitModal } from "@/components/tasks/PhotoSubmitModal";
-import { SHIFT_SHORT_LABELS, ShiftType } from "@/lib/constants";
+import {
+  SHIFT_SHORT_LABELS,
+  ShiftType,
+  getTimeRemainingInfo,
+} from "@/lib/constants";
 
 interface TaskItem {
   id: string;
@@ -71,6 +75,10 @@ export function MyTasksClient() {
   const pendingTasks = tasks.filter((t) => t.status === "PENDING_REVIEW");
   const doneTasks = tasks.filter((t) => t.status === "COMPLETED");
 
+  const totalCount = tasks.length;
+  const progressPct =
+    totalCount > 0 ? Math.round((doneTasks.length / totalCount) * 100) : 0;
+
   const displayed =
     filter === "ACTIVE"
       ? activeTasks
@@ -78,22 +86,48 @@ export function MyTasksClient() {
       ? pendingTasks
       : doneTasks;
 
+  const getUrgencyBorder = (task: TaskItem) => {
+    if (task.status === "COMPLETED") return "border-l-brand-green";
+    if (task.status === "REJECTED") return "border-l-brand-red";
+    const info = getTimeRemainingInfo(task.deadline, task.status);
+    if (info.urgency === "overdue") return "border-l-brand-red";
+    if (info.urgency === "soon" || task.status === "PENDING_REVIEW")
+      return "border-l-brand-orange";
+    return "border-l-brand-green";
+  };
+
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-slate-900">
-          Công việc của tôi
-        </h1>
-        <p className="text-sm text-slate-600">
-          Nhận việc, theo dõi deadline và chụp ảnh báo cáo trực tiếp tại quầy
-        </p>
+    <div className="space-y-4 sm:space-y-5">
+      {/* Store Pocket Hero Progress Card */}
+      <div className="rounded-2xl bg-gradient-to-br from-[#022C22] via-[#044736] to-[#008060] p-5 text-white shadow-md relative overflow-hidden">
+        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none" />
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-200/90">
+              Tiến độ công việc của tôi
+            </p>
+            <h1 className="font-heading text-xl sm:text-2xl font-extrabold mt-0.5">
+              {doneTasks.length}/{totalCount} việc đã hoàn thành
+            </h1>
+          </div>
+          <span className="rounded-2xl bg-white/15 px-3.5 py-2 font-heading text-lg font-extrabold text-white border border-white/20 shrink-0">
+            {progressPct}%
+          </span>
+        </div>
+
+        <div className="relative z-10 mt-4 h-2.5 w-full rounded-full bg-black/25 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-white transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
       </div>
 
       {/* Filter Tabs (Touch-friendly >= 44px) */}
-      <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 border border-surface-border shadow-sm">
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-white p-1.5 border border-slate-200/80 shadow-sm">
         <button
           onClick={() => setFilter("ACTIVE")}
-          className={`min-h-[44px] rounded-xl px-2 py-2 text-xs sm:text-sm font-bold transition-colors ${
+          className={`min-h-[44px] rounded-xl px-2 py-2 text-xs sm:text-sm font-bold transition-all ${
             filter === "ACTIVE"
               ? "bg-brand-green text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-50"
@@ -103,7 +137,7 @@ export function MyTasksClient() {
         </button>
         <button
           onClick={() => setFilter("PENDING")}
-          className={`min-h-[44px] rounded-xl px-2 py-2 text-xs sm:text-sm font-bold transition-colors ${
+          className={`min-h-[44px] rounded-xl px-2 py-2 text-xs sm:text-sm font-bold transition-all ${
             filter === "PENDING"
               ? "bg-brand-orange text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-50"
@@ -113,9 +147,9 @@ export function MyTasksClient() {
         </button>
         <button
           onClick={() => setFilter("DONE")}
-          className={`min-h-[44px] rounded-xl px-2 py-2 text-xs sm:text-sm font-bold transition-colors ${
+          className={`min-h-[44px] rounded-xl px-2 py-2 text-xs sm:text-sm font-bold transition-all ${
             filter === "DONE"
-              ? "bg-slate-800 text-white shadow-sm"
+              ? "bg-slate-900 text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-50"
           }`}
         >
@@ -130,7 +164,7 @@ export function MyTasksClient() {
           ))}
         </div>
       ) : displayed.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-surface-border p-8 text-center">
+        <div className="rounded-2xl bg-white border border-slate-200/80 p-8 text-center shadow-sm">
           <CheckCircle2
             className="h-10 w-10 text-brand-green mx-auto mb-2"
             aria-hidden="true"
@@ -147,10 +181,12 @@ export function MyTasksClient() {
           {displayed.map((task) => (
             <article
               key={task.id}
-              className="rounded-2xl bg-white border border-surface-border p-4 sm:p-5 shadow-sm space-y-3"
+              className={`rounded-2xl bg-white border border-slate-200/80 border-l-4 ${getUrgencyBorder(
+                task
+              )} p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow space-y-3`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <TaskStatusBadge status={task.status} />
                   <PriorityBadge priority={task.priority} />
                   <span className="text-xs font-semibold text-slate-500">
@@ -198,7 +234,7 @@ export function MyTasksClient() {
                   {task.status === "TODO" && (
                     <button
                       onClick={() => handleStart(task.id)}
-                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-brand-green bg-brand-green-light px-4 py-2 text-sm font-bold text-brand-green hover:bg-emerald-100 transition-colors"
+                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-brand-green bg-brand-green-light px-4 py-2 text-sm font-bold text-brand-green hover:bg-emerald-100 active:scale-[0.98] transition-all"
                     >
                       <Play className="h-4 w-4" aria-hidden="true" />
                       Nhận việc
@@ -208,7 +244,7 @@ export function MyTasksClient() {
                   {["TODO", "IN_PROGRESS", "REJECTED"].includes(task.status) && (
                     <button
                       onClick={() => setSubmitTask(task)}
-                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-2 text-sm font-bold text-white hover:bg-brand-green-dark shadow-sm transition-colors"
+                      className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-2 text-sm font-bold text-white hover:bg-brand-green-dark shadow-sm active:scale-[0.98] transition-all"
                     >
                       <Camera className="h-4 w-4" aria-hidden="true" />
                       Chụp ảnh báo cáo
