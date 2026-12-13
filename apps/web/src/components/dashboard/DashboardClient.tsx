@@ -22,7 +22,11 @@ import {
   Legend,
 } from "recharts";
 import { PhotoReviewModal } from "@/components/tasks/PhotoReviewModal";
-import { SHIFT_SHORT_LABELS, ShiftType } from "@/lib/constants";
+import {
+  SHIFT_SHORT_LABELS,
+  ShiftType,
+  getAvatarInitials,
+} from "@/lib/constants";
 
 interface DashboardData {
   summary: {
@@ -477,10 +481,10 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
                   {idx + 1}
                 </span>
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full overflow-hidden text-xs font-bold text-white"
                   style={{ backgroundColor: st.avatarColor }}
                 >
-                  {st.employeeCode}
+                  {getAvatarInitials(st.employeeCode, st.name)}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900 truncate">
@@ -548,10 +552,10 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
                         )}
                       </span>
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full overflow-hidden text-xs font-bold text-white"
                         style={{ backgroundColor: st.avatarColor }}
                       >
-                        {st.employeeCode}
+                        {getAvatarInitials(st.employeeCode, st.name)}
                       </div>
                       <div>
                         <p className="font-bold text-slate-900">{st.name}</p>

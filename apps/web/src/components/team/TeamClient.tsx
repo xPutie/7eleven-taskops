@@ -2,7 +2,12 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { UserPlus, Trophy, X, CheckCircle2 } from "lucide-react";
-import { SHIFT_SHORT_LABELS, ShiftType, UserRole } from "@/lib/constants";
+import {
+  SHIFT_SHORT_LABELS,
+  ShiftType,
+  UserRole,
+  getAvatarInitials,
+} from "@/lib/constants";
 
 interface StaffPerf {
   id: string;
@@ -123,10 +128,10 @@ export function TeamClient({ isAdmin }: { isAdmin: boolean }) {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full overflow-hidden text-sm font-bold text-white"
                     style={{ backgroundColor: st.avatarColor }}
                   >
-                    {st.employeeCode}
+                    {getAvatarInitials(st.employeeCode, st.name)}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">

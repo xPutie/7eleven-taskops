@@ -10,6 +10,22 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 export function isManagementRole(role?: string | null): boolean {
   return role === "ADMIN" || role === "MANAGER";
 }
+
+export function getAvatarInitials(code?: string | null, name?: string | null): string {
+  const trimmedCode = (code || "").trim();
+  if (trimmedCode && trimmedCode.length <= 5 && !trimmedCode.includes("@")) {
+    return trimmedCode.toUpperCase();
+  }
+  const words = (name || trimmedCode || "NV")
+    .replace(/\(.*?\)/g, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length >= 2) {
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  }
+  return (words[0] || "NV").slice(0, 2).toUpperCase();
+}
 export type TaskStatus =
   | "TODO"
   | "IN_PROGRESS"

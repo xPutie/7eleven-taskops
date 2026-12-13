@@ -22,7 +22,12 @@ import {
 } from "lucide-react";
 import { FeedbackWidget } from "@/components/feedback/FeedbackWidget";
 import { playNotificationChime } from "@/lib/sound";
-import { isManagementRole, ROLE_LABELS, UserRole } from "@/lib/constants";
+import {
+  isManagementRole,
+  ROLE_LABELS,
+  UserRole,
+  getAvatarInitials,
+} from "@/lib/constants";
 
 export interface NavUser {
   id: string;
@@ -327,10 +332,10 @@ export function AppShell({
             <>
               <div className="flex items-center gap-3 mb-3 px-1">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white font-heading font-bold text-xs ring-2 ring-white/20"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full overflow-hidden text-white font-heading font-bold text-xs ring-2 ring-white/20"
                   style={{ backgroundColor: user.avatarColor }}
                 >
-                  {user.employeeCode}
+                  {getAvatarInitials(user.employeeCode, user.name)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-white truncate">
