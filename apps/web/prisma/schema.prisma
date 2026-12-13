@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  employeeCode String   @unique
+  name         String
+  phone        String?
+  passwordHash String
+  role         String   @default("STAFF") // ADMIN | STAFF
+  shift        String   @default("MORNING") // MORNING | AFTERNOON | NIGHT
+  avatarColor  String   @default("#008060")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  assignedTasks     Task[]             @relation("TaskAssignee")
+  createdTasks      Task[]             @relation("TaskCreator")
+  uploadedPhotos    TaskPhoto[]
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
+}
+
+model TaskTemplate {
+  id                     String   @id @default(cuid())
+  title                  String
+  description            String?
+  category               String   // Vệ sinh | Quầy thu ngân | Tủ mát & Châm hàng | Kiểm kê HSD | An toàn
+  shift                  String   // MORNING | AFTERNOON | NIGHT
+  defaultDurationMinutes Int      @default(60)
+  priority               String   @default("MEDIUM") // LOW | MEDIUM | HIGH
+  requirePhoto           Boolean  @default(true)
+  isActive               Boolean  @default(true)
+  createdAt              DateTime @default(now())
+}
+
+model Task {
+  id              String    @id @default(cuid())
+  title           String
+  description     String?
+  category        String
+  shift           String    // MORNING | AFTERNOON | NIGHT
+  status          String    @default("TODO") // TODO | IN_PROGRESS | PENDING_REVIEW | COMPLETED | REJECTED
+  priority        String    @default("MEDIUM") // LOW | MEDIUM | HIGH
+  deadline        DateTime
+  startedAt       DateTime?
+  submittedAt     DateTime?
+  completedAt     DateTime?
+  isLate          Boolean   @default(false)
+  requirePhoto    Boolean   @default(true)
+  rejectionReason String?
+  redoCount       Int       @default(0)
+
+  reminded30      Boolean   @default(false)
+  reminded15      Boolean   @default(false)
+  remindedOverdue Boolean   @default(false)
+
+  assigneeId String?
+  assignee   User?   @relation("TaskAssignee", fields: [assigneeId], references: [id])
+
+  creatorId String
+  creator   User   @relation("TaskCreator", fields: [creatorId], references: [id])
+
+  photos        TaskPhoto[]
+  notifications Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, deadline])
+  @@index([assigneeId, status])
+  @@index([shift])
+}
+
+model TaskPhoto {
+  id           String   @id @default(cuid())
+  taskId       String
+  task         Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  imageUrl     String
+  caption      String?
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId    String?
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  type      String   // REMINDER_30M | REMINDER_15M | OVERDUE | TASK_ASSIGNED | PHOTO_APPROVED | PHOTO_REJECTED
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+}
+
+model Feedback {
+  id         String   @id @default(cuid())
+  authorName String   @default("Bạn quản lý")
+  pageUrl    String
+  category   String   @default("UI/UX") // UI/UX | Tính năng | Lỗi
+  message    String
+  status     String   @default("OPEN") // OPEN | RESOLVED
+  createdAt  DateTime @default(now())
+}

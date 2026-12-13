@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#F1F5F9"/>
+  <rect x="0" y="0" width="800" height="16" fill="#008060"/>
+  <rect x="0" y="16" width="800" height="8" fill="#F47920"/>
+  <rect x="0" y="24" width="800" height="6" fill="#EE2526"/>
+  <rect x="140" y="80" width="520" height="340" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="200" y="120" width="160" height="220" rx="10" fill="#ECFDF5" stroke="#008060" stroke-width="2"/>
+  <rect x="440" y="120" width="160" height="220" rx="10" fill="#FFF7ED" stroke="#F47920" stroke-width="2"/>
+  <circle cx="280" cy="200" r="36" fill="#008060" opacity="0.18"/>
+  <circle cx="520" cy="200" r="36" fill="#F47920" opacity="0.18"/>
+  <text x="400" y="382" font-family="sans-serif" font-size="20" font-weight="bold" fill="#0F172A" text-anchor="middle">Ảnh Báo Cáo Mẫu — Máy Slurpee Sạch Đạt Chuẩn</text>
+  <text x="400" y="408" font-family="sans-serif" font-size="14" fill="#64748B" text-anchor="middle">7-Eleven Store TaskOps • Đã kiểm tra vòi rót &amp; khay hứng</text>
+</svg>

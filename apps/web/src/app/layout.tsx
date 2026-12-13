@@ -1,0 +1,42 @@
+import type { Metadata, Viewport } from "next";
+import { Rubik, Nunito_Sans } from "next/font/google";
+import "./globals.css";
+
+const rubik = Rubik({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-rubik",
+});
+
+const nunito = Nunito_Sans({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-nunito",
+});
+
+export const metadata: Metadata = {
+  title: "7-Eleven TaskOps — Quản lý Công việc & Hiệu suất Cửa hàng",
+  description:
+    "Hệ thống quản lý checklist ca, giao việc, nhắc deadline và báo cáo ảnh cho cửa hàng 7-Eleven.",
+  manifest: "/manifest.json",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#008060",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="vi" className={`${rubik.variable} ${nunito.variable}`}>
+      <body className="min-h-screen bg-surface-bg text-slate-900 antialiased">
+        {children}
+      </body>
+    </html>
+  );
+}

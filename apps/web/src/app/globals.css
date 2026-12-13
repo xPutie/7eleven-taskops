@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    background-color: #f8faf9;
+    color: #0f172a;
+    font-family: var(--font-nunito), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-heading {
+    font-family: var(--font-rubik), system-ui, sans-serif;
+  }
+}
+
+/* 7-Eleven signature tri-color accent bar */
+.seven-eleven-stripe {
+  background: linear-gradient(
+    90deg,
+    #f47920 0%,
+    #f47920 33.33%,
+    #008060 33.33%,
+    #008060 66.66%,
+    #ee2526 66.66%,
+    #ee2526 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
