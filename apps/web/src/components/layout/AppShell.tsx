@@ -581,7 +581,7 @@ export function AppShell({
         </header>
 
         <main className="flex-1 pb-24 md:pb-10">
-          <div className="mx-auto max-w-6xl px-3.5 py-4 sm:px-6 md:px-8 md:py-7">
+          <div className="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 md:px-8 md:py-7">
             {children}
           </div>
         </main>

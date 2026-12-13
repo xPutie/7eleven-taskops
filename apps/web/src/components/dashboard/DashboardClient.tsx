@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import {
   Clock,
   AlertTriangle,
@@ -10,11 +11,14 @@ import {
   Download,
   Medal,
   ArrowRight,
+  CheckCircle2,
+  ClipboardList,
+  Sparkles,
 } from "lucide-react";
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -76,32 +80,38 @@ interface DashboardData {
 }
 
 function CircularProgress({ value }: { value: number }) {
-  const radius = 20;
+  const radius = 22;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (Math.min(100, Math.max(0, value)) / 100) * circumference;
+  const offset =
+    circumference - (Math.min(100, Math.max(0, value)) / 100) * circumference;
 
   return (
-    <svg className="h-12 w-12 -rotate-90 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
-      <circle
-        cx="24"
-        cy="24"
-        r={radius}
-        fill="none"
-        stroke="#E2E8F0"
-        strokeWidth="5"
-      />
-      <circle
-        cx="24"
-        cy="24"
-        r={radius}
-        fill="none"
-        stroke="#008060"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeDasharray={circumference}
-        strokeDashoffset={offset}
-      />
-    </svg>
+    <div className="relative flex items-center justify-center shrink-0">
+      <svg className="h-14 w-14 -rotate-90" viewBox="0 0 52 52" aria-hidden="true">
+        <circle
+          cx="26"
+          cy="26"
+          r={radius}
+          fill="none"
+          stroke="#E2E8F0"
+          strokeWidth="5"
+        />
+        <circle
+          cx="26"
+          cy="26"
+          r={radius}
+          fill="none"
+          stroke="#008060"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span className="absolute text-[11px] font-heading font-extrabold text-slate-700">
+        {value}%
+      </span>
+    </div>
   );
 }
 
@@ -131,8 +141,8 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
 
   if (loading && !data) {
     return (
-      <div className="space-y-4 animate-pulse">
-        <div className="h-8 w-56 rounded-xl bg-slate-200" />
+      <div className="space-y-5 animate-pulse">
+        <div className="h-36 rounded-2xl bg-slate-200" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="h-32 rounded-2xl bg-slate-200" />
@@ -145,8 +155,13 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
 
   if (!data) return null;
 
-  const { summary, trend7Days, staffPerformance, pendingReviewTasks, overdueTasks } =
-    data;
+  const {
+    summary,
+    trend7Days,
+    staffPerformance,
+    pendingReviewTasks,
+    overdueTasks,
+  } = data;
 
   const handleExportCsv = () => {
     const headers = [
@@ -189,68 +204,92 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            Dashboard Hiệu Suất Cửa Hàng
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Tổng hợp tiến độ công việc, tỉ lệ đúng deadline và duyệt báo cáo ảnh
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={handleExportCsv}
-            className="flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-brand-green-dark shadow-sm transition-colors"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Xuất CSV KPI
-          </button>
-          <button
-            onClick={loadDashboard}
-            className="flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition-colors"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Làm mới
-          </button>
+      {/* Executive Store Hero Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#022C22] via-[#044736] to-[#00664D] p-5 sm:p-7 text-white shadow-lg">
+        <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none" />
+        <div className="absolute right-32 -bottom-20 h-48 w-48 rounded-full bg-brand-orange/20 blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+              <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
+              Trung tâm điều hành 7-Eleven
+            </div>
+            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Dashboard Hiệu Suất Cửa Hàng
+            </h1>
+            <p className="text-xs sm:text-sm text-emerald-100/85 max-w-xl">
+              Theo dõi tỉ lệ hoàn thành đúng deadline, duyệt báo cáo ảnh tại quầy và xếp hạng KPI nhân viên theo thời gian thực.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {isAdmin && (
+              <Link
+                href="/tasks"
+                className="min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-orange-600 shadow-md transition-colors"
+              >
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                Giao việc / Checklist
+              </Link>
+            )}
+            <button
+              onClick={handleExportCsv}
+              className="min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#022C22] hover:bg-emerald-50 shadow-md transition-colors"
+            >
+              <Download className="h-4 w-4 text-brand-green" aria-hidden="true" />
+              Xuất CSV KPI
+            </button>
+            <button
+              onClick={loadDashboard}
+              aria-label="Làm mới số liệu"
+              className="min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/20 backdrop-blur-sm transition-colors"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Làm mới</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Bento KPI Summary Cards (1 col mobile -> 2 col tablet -> 4 col desktop) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        {/* Card 1: Completion with SVG Ring */}
-        <div className="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between gap-3">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Hoàn thành
-            </span>
-            <p className="font-heading text-3xl font-extrabold text-slate-900 mt-1">
-              {summary.completionRate}%
-            </p>
-            <p className="mt-1 text-xs font-medium text-slate-500">
-              {summary.completedCount}/{summary.totalTasks} đầu việc
-            </p>
+      {/* Bento KPI Summary Cards with Top Accent Strips */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Completion */}
+        <div className="relative overflow-hidden rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="absolute top-0 inset-x-0 h-1 bg-brand-green" />
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Tiến độ tổng
+              </span>
+              <p className="font-heading text-3xl font-extrabold text-slate-900 mt-1">
+                {summary.completionRate}%
+              </p>
+              <p className="mt-1 text-xs font-medium text-slate-500">
+                <strong className="text-slate-700">{summary.completedCount}</strong>/{summary.totalTasks} công việc
+              </p>
+            </div>
+            <CircularProgress value={summary.completionRate} />
           </div>
-          <CircularProgress value={summary.completionRate} />
         </div>
 
-        {/* Card 2: On-time Rate with Target Bar */}
-        <div className="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+        {/* Card 2: On-time Rate */}
+        <div className="relative overflow-hidden rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div className="absolute top-0 inset-x-0 h-1 bg-emerald-500" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Đúng deadline
             </span>
-            <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-brand-green">
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-green">
               Mục tiêu 90%
             </span>
           </div>
           <p className="font-heading text-3xl font-extrabold text-brand-green mt-1">
             {summary.onTimeRate}%
           </p>
-          <div className="mt-2.5 relative h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div className="mt-3 relative h-2 w-full rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-brand-green transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-brand-green transition-all"
               style={{ width: `${summary.onTimeRate}%` }}
             />
             <div
@@ -263,17 +302,18 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
 
         {/* Card 3: Pending Photo Reviews */}
         <div
-          className={`rounded-2xl p-5 border shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between ${
+          className={`relative overflow-hidden rounded-2xl p-5 border shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
             summary.pendingReviewCount > 0
-              ? "bg-gradient-to-br from-orange-50/80 to-white border-brand-orange/30"
+              ? "bg-gradient-to-br from-orange-50/90 to-white border-brand-orange/30"
               : "bg-white border-slate-200/80"
           }`}
         >
+          <div className="absolute top-0 inset-x-0 h-1 bg-brand-orange" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Chờ duyệt ảnh
             </span>
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-brand-orange-light text-brand-orange">
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-orange-light text-brand-orange">
               <Camera className="h-4 w-4" aria-hidden="true" />
               {summary.pendingReviewCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-brand-orange animate-ping" />
@@ -284,23 +324,26 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
             {summary.pendingReviewCount}
           </p>
           <p className="mt-1 text-xs font-medium text-slate-500">
-            Báo cáo cần kiểm tra
+            {summary.pendingReviewCount > 0
+              ? "Cần quản lý kiểm tra ngay"
+              : "Đã duyệt sạch báo cáo"}
           </p>
         </div>
 
         {/* Card 4: Overdue / Due Soon */}
         <div
-          className={`rounded-2xl p-5 border shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between ${
+          className={`relative overflow-hidden rounded-2xl p-5 border shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
             summary.overdueCount > 0
-              ? "bg-gradient-to-br from-red-50/80 to-white border-brand-red/30"
+              ? "bg-gradient-to-br from-red-50/90 to-white border-brand-red/30"
               : "bg-white border-slate-200/80"
           }`}
         >
+          <div className="absolute top-0 inset-x-0 h-1 bg-brand-red" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Quá hạn
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-red-light text-brand-red">
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
@@ -308,8 +351,8 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
             {summary.overdueCount}
           </p>
           <div className="mt-1 flex items-center justify-between text-xs">
-            <span className="text-slate-500">
-              +{summary.dueSoonCount} việc sắp trễ
+            <span className="text-slate-500 font-medium">
+              +{summary.dueSoonCount} việc sắp đến hạn
             </span>
             {summary.overdueCount > 0 && (
               <a
@@ -323,7 +366,7 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
         </div>
       </div>
 
-      {/* Pending Photo Reviews + 7-Day Trend */}
+      {/* Pending Photo Reviews + 7-Day Trend BarChart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Pending Photo Review Queue */}
         <section className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex flex-col">
@@ -332,12 +375,26 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
               <Camera className="h-5 w-5 text-brand-orange" aria-hidden="true" />
               Duyệt báo cáo ảnh ({pendingReviewTasks.length})
             </h2>
+            <Link
+              href="/tasks"
+              className="text-xs font-bold text-brand-green hover:underline"
+            >
+              Xem tất cả
+            </Link>
           </div>
 
-          <div className="p-4 space-y-3 flex-1">
+          <div className="p-4 space-y-3 flex-1 flex flex-col justify-center">
             {pendingReviewTasks.length === 0 ? (
-              <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">
-                Hiện không có báo cáo nào đang chờ duyệt.
+              <div className="rounded-2xl bg-emerald-50/50 border border-emerald-100 p-7 text-center space-y-2">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-brand-green mx-auto">
+                  <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="font-heading font-bold text-sm text-slate-900">
+                  Mọi báo cáo ảnh đã được xử lý!
+                </p>
+                <p className="text-xs text-slate-500">
+                  Khi nhân viên chụp ảnh nộp việc mới, báo cáo sẽ hiện ngay tại đây.
+                </p>
               </div>
             ) : (
               pendingReviewTasks.map((task) => (
@@ -389,66 +446,74 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
           </div>
         </section>
 
-        {/* 7-Day Trend Chart */}
+        {/* 7-Day Trend BarChart */}
         <section className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/80 shadow-sm p-5 min-w-0">
-          <div className="mb-4">
-            <h2 className="font-heading font-bold text-slate-900 text-base">
-              Xu hướng hoàn thành 7 ngày gần nhất
-            </h2>
-            <p className="text-xs text-slate-500">
-              So sánh số việc hoàn thành đúng hạn và số việc bị trễ hạn
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
+            <div>
+              <h2 className="font-heading font-bold text-slate-900 text-base">
+                Xu hướng hoàn thành 7 ngày gần nhất
+              </h2>
+              <p className="text-xs text-slate-500">
+                So sánh số việc hoàn thành đúng hạn và số việc bị trễ hạn theo ngày
+              </p>
+            </div>
           </div>
           <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
+              <BarChart
                 data={trend7Days}
                 margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                barGap={4}
               >
-                <defs>
-                  <linearGradient id="onTimeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#008060" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#008060" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="lateGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#EE2526" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#EE2526" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#475569" }} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="#E2E8F0"
+                />
+                <XAxis
+                  dataKey="date"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#64748B", fontWeight: 600 }}
+                />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 12, fill: "#475569" }}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#64748B" }}
                 />
-                <Tooltip />
-                <Legend />
-                <Area
-                  type="monotone"
+                <Tooltip
+                  cursor={{ fill: "#F1F5F9" }}
+                  contentStyle={{
+                    backgroundColor: "#0F172A",
+                    border: "none",
+                    borderRadius: "12px",
+                    color: "#FFFFFF",
+                    fontSize: "12px",
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
+                <Bar
                   dataKey="onTime"
                   name="Đúng deadline"
-                  stroke="#008060"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#onTimeGrad)"
+                  fill="#008060"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={32}
                 />
-                <Area
-                  type="monotone"
+                <Bar
                   dataKey="late"
                   name="Trễ / Quá hạn"
-                  stroke="#EE2526"
-                  strokeWidth={2}
-                  strokeDasharray="4 4"
-                  fillOpacity={1}
-                  fill="url(#lateGrad)"
+                  fill="#EE2526"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={32}
                 />
-              </AreaChart>
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
       </div>
 
-      {/* Staff KPI Leaderboard (Mobile Cards + Desktop Table) */}
+      {/* Staff KPI Leaderboard */}
       <section className="rounded-2xl bg-white border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
           <div>
@@ -465,7 +530,10 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
         {/* Mobile Leaderboard Cards (< md) */}
         <div className="md:hidden divide-y divide-slate-100">
           {staffPerformance.map((st, idx) => (
-            <div key={st.id} className="p-4 flex items-center justify-between gap-3">
+            <div
+              key={st.id}
+              className="p-4 flex items-center justify-between gap-3"
+            >
               <div className="flex items-center gap-3 min-w-0">
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
@@ -531,7 +599,10 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {staffPerformance.map((st, idx) => (
-                <tr key={st.id} className="hover:bg-slate-50/80 transition-colors">
+                <tr
+                  key={st.id}
+                  className="hover:bg-slate-50/80 transition-colors"
+                >
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
                       <span
@@ -559,7 +630,9 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
                       </div>
                       <div>
                         <p className="font-bold text-slate-900">{st.name}</p>
-                        <p className="text-xs text-slate-500">{st.employeeCode}</p>
+                        <p className="text-xs text-slate-500">
+                          {st.employeeCode}
+                        </p>
                       </div>
                     </div>
                   </td>
@@ -609,7 +682,9 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
                       }`}
                     >
                       {st.score}
-                      <span className="text-[11px] font-medium opacity-70">/100</span>
+                      <span className="text-[11px] font-medium opacity-70">
+                        /100
+                      </span>
                     </span>
                   </td>
                 </tr>
