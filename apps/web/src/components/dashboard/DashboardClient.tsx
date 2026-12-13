@@ -9,6 +9,7 @@ import {
   Trophy,
   TrendingUp,
   RefreshCw,
+  Download,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -113,6 +114,45 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
   const { summary, trend7Days, staffPerformance, pendingReviewTasks, overdueTasks } =
     data;
 
+  const handleExportCsv = () => {
+    const headers = [
+      "Hạng",
+      "Mã NV",
+      "Họ và tên",
+      "Ca chính",
+      "Tổng việc",
+      "Hoàn thành",
+      "Tỉ lệ hoàn thành (%)",
+      "Đúng deadline (%)",
+      "Số việc trễ/quá hạn",
+      "Số lần làm lại",
+      "Điểm KPI",
+    ];
+    const rows = staffPerformance.map((st, idx) => [
+      idx + 1,
+      st.employeeCode,
+      `"${st.name.replace(/"/g, '""')}"`,
+      SHIFT_SHORT_LABELS[st.shift as ShiftType] || st.shift,
+      st.totalAssigned,
+      st.completedCount,
+      st.completionRate,
+      st.onTimeRate,
+      st.lateOrOverdueCount,
+      st.redoCount,
+      st.score,
+    ]);
+    const csvContent =
+      "\uFEFF" +
+      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `7eleven-kpi-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -125,13 +165,22 @@ export function DashboardClient({ isAdmin }: { isAdmin: boolean }) {
             Tổng hợp tiến độ công việc, tỉ lệ đúng deadline và duyệt báo cáo ảnh
           </p>
         </div>
-        <button
-          onClick={loadDashboard}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm self-start sm:self-auto"
-        >
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          Làm mới số liệu
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={handleExportCsv}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-green/30 bg-brand-green-light px-4 py-2.5 text-sm font-bold text-brand-green hover:bg-emerald-100 shadow-sm"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Xuất CSV KPI
+          </button>
+          <button
+            onClick={loadDashboard}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Làm mới số liệu
+          </button>
+        </div>
       </div>
 
       {/* KPI Summary Cards */}

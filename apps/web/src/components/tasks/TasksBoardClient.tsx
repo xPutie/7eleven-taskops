@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import {
   Plus,
   Sparkles,
@@ -9,6 +10,7 @@ import {
   Trash2,
   X,
   CheckCircle2,
+  Settings2,
 } from "lucide-react";
 import {
   TaskStatusBadge,
@@ -181,6 +183,13 @@ export function TasksBoardClient({ isAdmin }: { isAdmin: boolean }) {
 
         {isAdmin && (
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/templates"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm"
+            >
+              <Settings2 className="h-4 w-4" aria-hidden="true" />
+              Mẫu Checklist
+            </Link>
             <button
               onClick={() => setShowCreateModal(true)}
               className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-green-dark"

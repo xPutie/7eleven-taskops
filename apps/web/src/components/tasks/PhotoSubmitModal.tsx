@@ -24,11 +24,66 @@ export function PhotoSubmitModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const compressImage = (inputFile: File): Promise<File> => {
+    return new Promise((resolve) => {
+      if (!inputFile.type.startsWith("image/") || inputFile.size < 300 * 1024) {
+        resolve(inputFile);
+        return;
+      }
+      const img = new Image();
+      const objUrl = URL.createObjectURL(inputFile);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        const maxDim = 1280;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(inputFile);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(inputFile);
+              return;
+            }
+            resolve(
+              new File([blob], inputFile.name.replace(/\.\w+$/, ".jpg"), {
+                type: "image/jpeg",
+              })
+            );
+          },
+          "image/jpeg",
+          0.78
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(inputFile);
+      };
+      img.src = objUrl;
+    });
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (!selected) return;
-    setFile(selected);
-    setPreviewUrl(URL.createObjectURL(selected));
+    const compressed = await compressImage(selected);
+    setFile(compressed);
+    setPreviewUrl(URL.createObjectURL(compressed));
     setError("");
   };
 
