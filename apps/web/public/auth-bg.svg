@@ -1,30 +1,120 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#003D2E" />
-      <stop offset="45%" stop-color="#00664D" />
-      <stop offset="100%" stop-color="#008060" />
+    <linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#022C22" />
+      <stop offset="50%" stop-color="#064E3B" />
+      <stop offset="100%" stop-color="#065F46" />
     </linearGradient>
-    <radialGradient id="glow1" cx="75%" cy="25%" r="55%">
-      <stop offset="0%" stop-color="#34D399" stop-opacity="0.45" />
-      <stop offset="100%" stop-color="#00664D" stop-opacity="0" />
+    <radialGradient id="neonGreen" cx="68%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.55" />
+      <stop offset="60%" stop-color="#059669" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#022C22" stop-opacity="0" />
     </radialGradient>
-    <radialGradient id="glow2" cx="40%" cy="85%" r="50%">
-      <stop offset="0%" stop-color="#F47920" stop-opacity="0.35" />
-      <stop offset="100%" stop-color="#003D2E" stop-opacity="0" />
+    <radialGradient id="warmOrange" cx="82%" cy="68%" r="42%">
+      <stop offset="0%" stop-color="#F47920" stop-opacity="0.5" />
+      <stop offset="60%" stop-color="#EA580C" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#022C22" stop-opacity="0" />
     </radialGradient>
-    <radialGradient id="glow3" cx="88%" cy="80%" r="40%">
-      <stop offset="0%" stop-color="#10B981" stop-opacity="0.4" />
-      <stop offset="100%" stop-color="#004D3A" stop-opacity="0" />
-    </radialGradient>
+    <linearGradient id="glassShine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#047857" stop-opacity="0.1" />
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#011E17" />
+      <stop offset="50%" stop-color="#063729" />
+      <stop offset="100%" stop-color="#022C22" />
+    </linearGradient>
   </defs>
-  <rect width="1600" height="900" fill="url(#bgGrad)" />
-  <rect width="1600" height="900" fill="url(#glow1)" />
-  <rect width="1600" height="900" fill="url(#glow2)" />
-  <rect width="1600" height="900" fill="url(#glow3)" />
-  <path d="M0,620 C320,520 620,760 980,610 C1280,485 1440,560 1600,490 L1600,900 L0,900 Z" fill="#002E22" opacity="0.35" />
-  <path d="M0,710 C380,640 680,820 1060,690 C1340,595 1480,660 1600,610 L1600,900 L0,900 Z" fill="#004D3A" opacity="0.45" />
-  <circle cx="1180" cy="240" r="190" fill="#FFFFFF" opacity="0.06" />
-  <circle cx="1180" cy="240" r="120" fill="#FFFFFF" opacity="0.06" />
-  <circle cx="820" cy="520" r="240" fill="#34D399" opacity="0.07" />
+
+  <!-- Rich Emerald Atmosphere -->
+  <rect width="1600" height="900" fill="url(#sky)" />
+  <rect width="1600" height="900" fill="url(#neonGreen)" />
+  <rect width="1600" height="900" fill="url(#warmOrange)" />
+
+  <!-- Distant City Skyline Silhouettes -->
+  <g fill="#03382B" opacity="0.75">
+    <rect x="650" y="140" width="90" height="460" rx="4" />
+    <rect x="760" y="90" width="120" height="510" rx="4" />
+    <rect x="900" y="180" width="80" height="420" rx="4" />
+    <rect x="1000" y="70" width="140" height="530" rx="4" />
+    <rect x="1160" y="150" width="110" height="450" rx="4" />
+    <rect x="1290" y="110" width="130" height="490" rx="4" />
+    <rect x="1440" y="190" width="110" height="410" rx="4" />
+  </g>
+
+  <!-- Glowing City Windows -->
+  <g fill="#6EE7B7" opacity="0.22">
+    <rect x="780" y="120" width="18" height="24" rx="2" />
+    <rect x="810" y="120" width="18" height="24" rx="2" />
+    <rect x="780" y="160" width="18" height="24" rx="2" />
+    <rect x="840" y="200" width="18" height="24" rx="2" />
+    <rect x="1025" y="110" width="22" height="28" rx="2" />
+    <rect x="1060" y="110" width="22" height="28" rx="2" />
+    <rect x="1095" y="110" width="22" height="28" rx="2" />
+    <rect x="1025" y="155" width="22" height="28" rx="2" />
+    <rect x="1095" y="155" width="22" height="28" rx="2" />
+    <rect x="1315" y="145" width="20" height="26" rx="2" />
+    <rect x="1350" y="145" width="20" height="26" rx="2" />
+  </g>
+
+  <!-- Street Ground & Wet Reflections -->
+  <polygon points="0,630 1600,560 1600,900 0,900" fill="url(#floorGrad)" />
+  <ellipse cx="1080" cy="710" rx="340" ry="55" fill="#10B981" opacity="0.16" />
+  <ellipse cx="1220" cy="740" rx="220" ry="38" fill="#F47920" opacity="0.2" />
+
+  <!-- Stylized Modern 7-Eleven Storefront (Right Focal Point) -->
+  <g transform="translate(760, 260)">
+    <!-- Store Building Shadow -->
+    <polygon points="40,360 660,330 700,390 10,410" fill="#011711" opacity="0.7" />
+
+    <!-- Main Store Structure -->
+    <rect x="40" y="70" width="600" height="290" rx="12" fill="#064E3B" stroke="#10B981" stroke-opacity="0.4" stroke-width="2" />
+
+    <!-- Iconic 7-Eleven Tri-Color Fascia Canopy -->
+    <rect x="24" y="42" width="632" height="58" rx="10" fill="#FFFFFF" />
+    <rect x="24" y="42" width="632" height="16" rx="4" fill="#F47920" />
+    <rect x="24" y="62" width="632" height="16" fill="#008060" />
+    <rect x="24" y="82" width="632" height="14" rx="4" fill="#EE2526" />
+
+    <!-- Glowing Storefront Glass Windows -->
+    <rect x="64" y="122" width="340" height="218" rx="8" fill="url(#glassShine)" stroke="#6EE7B7" stroke-opacity="0.45" stroke-width="2" />
+    <!-- Interior Beverage Cooler Shelves -->
+    <g opacity="0.75">
+      <rect x="86" y="146" width="90" height="160" rx="6" fill="#047857" stroke="#A7F3D0" stroke-width="1.5" />
+      <rect x="96" y="165" width="70" height="14" rx="3" fill="#34D399" />
+      <rect x="96" y="195" width="70" height="14" rx="3" fill="#F47920" />
+      <rect x="96" y="225" width="70" height="14" rx="3" fill="#38BDF8" />
+      <rect x="96" y="255" width="70" height="14" rx="3" fill="#FBBF24" />
+
+      <rect x="192" y="146" width="90" height="160" rx="6" fill="#047857" stroke="#A7F3D0" stroke-width="1.5" />
+      <rect x="202" y="165" width="70" height="14" rx="3" fill="#FBBF24" />
+      <rect x="202" y="195" width="70" height="14" rx="3" fill="#34D399" />
+      <rect x="202" y="225" width="70" height="14" rx="3" fill="#EE2526" />
+      <rect x="202" y="255" width="70" height="14" rx="3" fill="#A7F3D0" />
+
+      <rect x="298" y="146" width="88" height="160" rx="6" fill="#065F46" stroke="#A7F3D0" stroke-width="1.5" />
+      <circle cx="342" cy="195" r="20" fill="#F47920" opacity="0.85" />
+      <rect x="314" y="232" width="56" height="48" rx="4" fill="#10B981" opacity="0.6" />
+    </g>
+
+    <!-- Automatic Glass Entrance Doors -->
+    <rect x="430" y="138" width="174" height="222" rx="6" fill="#022C22" stroke="#6EE7B7" stroke-opacity="0.5" stroke-width="2" />
+    <line x1="517" y1="138" x2="517" y2="360" stroke="#6EE7B7" stroke-opacity="0.5" stroke-width="2" />
+    <!-- Warm Interior Counter Glow -->
+    <rect x="446" y="210" width="142" height="90" rx="8" fill="#F47920" opacity="0.35" />
+
+    <!-- Diagonal Glass Reflections -->
+    <polygon points="80,122 150,122 95,340 64,340" fill="#FFFFFF" opacity="0.12" />
+    <polygon points="180,122 215,122 160,340 135,340" fill="#FFFFFF" opacity="0.08" />
+  </g>
+
+  <!-- Floating Ambient Light Particles -->
+  <g fill="#FFFFFF" opacity="0.35">
+    <circle cx="710" cy="190" r="3" />
+    <circle cx="940" cy="140" r="4" />
+    <circle cx="1230" cy="210" r="3" />
+    <circle cx="1480" cy="310" r="4" />
+    <circle cx="880" cy="760" r="3" />
+    <circle cx="1360" cy="790" r="5" opacity="0.25" />
+  </g>
 </svg>
