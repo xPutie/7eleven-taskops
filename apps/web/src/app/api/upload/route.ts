@@ -42,6 +42,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    // On Vercel serverless (read-only filesystem), return an inline data URL
+    // (client already compresses camera photos to ~150KB JPEG).
+    if (process.env.VERCEL === "1") {
+      const base64 = buffer.toString("base64");
+      return NextResponse.json({
+        url: `data:${file.type};base64,${base64}`,
+      });
+    }
+
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const safeExt = ["jpg", "jpeg", "png", "webp", "gif"].includes(ext)
       ? ext
@@ -52,8 +63,6 @@ export async function POST(req: NextRequest) {
 
     const uploadDir = path.join(process.cwd(), "public", "uploads", "tasks");
     await mkdir(uploadDir, { recursive: true });
-
-    const buffer = Buffer.from(await file.arrayBuffer());
     await writeFile(path.join(uploadDir, fileName), buffer);
 
     return NextResponse.json({
